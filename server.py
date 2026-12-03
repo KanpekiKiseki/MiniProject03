@@ -67,7 +67,7 @@ def read_photo(file: UploadFile = File(...)):
             # Some phone photos store their orientation in EXIF metadata.
             photo = ImageOps.exif_transpose(image)
             photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
-            photo = photo.convert("RGB")
+            photo = ImageOps.autocontrast(photo.convert("L"))
             # photo = ImageOps.autocontrast(photo.convert("L"))
             print(f"Tesseract input: {photo.width}x{photo.height}", flush=True)
             
@@ -77,7 +77,7 @@ def read_photo(file: UploadFile = File(...)):
     started = perf_counter()
     try:
         # With the next text, the Walmart ticket missed price
-        text = pytesseract.image_to_string(photo, lang="eng", timeout=15)
+        text = pytesseract.image_to_string(photo, lang="eng", config="--psm 6", timeout=15)
         # With the next text, the ticket is read complete
         # text = pytesseract.image_to_string(photo, lang="eng", config="--psm 6", timeout=15)
     except pytesseract.TesseractNotFoundError:
